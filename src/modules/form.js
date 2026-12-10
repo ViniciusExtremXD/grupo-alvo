@@ -5,6 +5,7 @@
 import { gsap } from "./gsap.js";
 import { $, $$ } from "./env.js";
 import { WHATSAPP_NUMBER } from "../config.js";
+import { track } from "./track.js";
 
 export function initForm() {
   const form = $("#leadForm");
@@ -28,6 +29,7 @@ export function initForm() {
       return;
     }
 
+    track("Lead", { objetivo: new FormData(form).get("objetivo") });
     const data = Object.fromEntries(new FormData(form));
     const msg = [
       "Olá, Grupo Alvo!",

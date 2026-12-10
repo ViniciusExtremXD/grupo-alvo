@@ -21,7 +21,9 @@ import { initMethod } from "./modules/method.js";
 import { initForm } from "./modules/form.js";
 import { initFaq } from "./modules/faq.js";
 import { initContact } from "./modules/contact.js";
+import { initTrack } from "./modules/track.js";
 
+initTrack();
 initScrollTop();
 initLightbox();
 initHero();
