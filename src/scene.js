@@ -11,6 +11,36 @@
 
 export const MAX_RINGS = 5;
 
+/** O estúdio de luz, com as cores do logo. Precisa de "uniform vec2 uEnv". Usado também pela cena leve. */
+export const STUDIO = `
+float box(vec3 d, vec3 t, vec2 s, float soft) {
+  float f = dot(d, t);
+  if (f <= 0.0) return 0.0;
+  vec3 u = normalize(cross(vec3(0.0, 1.0, 0.01), t)), v = cross(t, u);
+  vec2 q = abs(vec2(dot(d, u), dot(d, v)) / f) - s;
+  return (1.0 - smoothstep(-soft, soft, q.x)) * (1.0 - smoothstep(-soft, soft, q.y));
+}
+vec3 studio(vec3 d) {
+  float cy = cos(uEnv.x), sy = sin(uEnv.x), cx = cos(uEnv.y), sx = sin(uEnv.y);
+  d.xz = mat2(cy, -sy, sy, cy) * d.xz;
+  d.yz = mat2(cx, -sx, sx, cx) * d.yz;
+  float up = smoothstep(-1.0, 1.0, d.y);
+  vec3 c = vec3(0.008) + vec3(0.135, 0.145, 0.19) * pow(up, 2.4);
+  c += vec3(0.27, 0.30, 0.46) * exp(-pow((d.y + 0.10) * 6.0, 2.0)) * smoothstep(0.9, -0.7, d.z);
+  c += vec3(0.085, 0.06, 0.10) * smoothstep(-0.25, -0.95, d.y);
+  c += box(d, normalize(vec3(-0.30, 0.90, 0.32)), vec2(0.95, 0.42), 0.10) * vec3(1.45, 1.46, 1.55);
+  c += box(d, normalize(vec3(0.95, 0.06, 0.30)), vec2(0.24, 1.15), 0.07) * vec3(1.25, 0.74, 1.16);
+  c += box(d, normalize(vec3(-0.88, -0.10, 0.10)), vec2(0.20, 1.05), 0.07) * vec3(0.46, 0.60, 1.42);
+  c += box(d, normalize(vec3(0.25, -0.75, 0.60)), vec2(0.60, 0.10), 0.08) * vec3(0.16, 0.14, 0.20);
+  return c;
+}`;
+
+/** Recusa desenho sem placa de vídeo, a não ser que a pessoa peça o filme (force) */
+export function gpuOk(gl, force) {
+  const info = gl.getExtension("WEBGL_debug_renderer_info");
+  return force || !/swiftshader|llvmpipe|software|basic render/i.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
+}
+
 const VERT = `#version 300 es
 void main() {
   vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
@@ -74,27 +104,7 @@ vec3 nrm(vec3 p, float h) {
   return normalize(e.xyy * map(p + e.xyy) + e.yyx * map(p + e.yyx) + e.yxy * map(p + e.yxy) + e.xxx * map(p + e.xxx));
 }
 
-float box(vec3 d, vec3 t, vec2 s, float soft) {
-  float f = dot(d, t);
-  if (f <= 0.0) return 0.0;
-  vec3 u = normalize(cross(vec3(0.0, 1.0, 0.01), t)), v = cross(t, u);
-  vec2 q = abs(vec2(dot(d, u), dot(d, v)) / f) - s;
-  return (1.0 - smoothstep(-soft, soft, q.x)) * (1.0 - smoothstep(-soft, soft, q.y));
-}
-vec3 studio(vec3 d) {
-  float cy = cos(uEnv.x), sy = sin(uEnv.x), cx = cos(uEnv.y), sx = sin(uEnv.y);
-  d.xz = mat2(cy, -sy, sy, cy) * d.xz;
-  d.yz = mat2(cx, -sx, sx, cx) * d.yz;
-  float up = smoothstep(-1.0, 1.0, d.y);
-  vec3 c = vec3(0.008) + vec3(0.135, 0.145, 0.19) * pow(up, 2.4);
-  c += vec3(0.27, 0.30, 0.46) * exp(-pow((d.y + 0.10) * 6.0, 2.0)) * smoothstep(0.9, -0.7, d.z);
-  c += vec3(0.085, 0.06, 0.10) * smoothstep(-0.25, -0.95, d.y);
-  c += box(d, normalize(vec3(-0.30, 0.90, 0.32)), vec2(0.95, 0.42), 0.10) * vec3(1.45, 1.46, 1.55);
-  c += box(d, normalize(vec3(0.95, 0.06, 0.30)), vec2(0.24, 1.15), 0.07) * vec3(1.25, 0.74, 1.16);
-  c += box(d, normalize(vec3(-0.88, -0.10, 0.10)), vec2(0.20, 1.05), 0.07) * vec3(0.46, 0.60, 1.42);
-  c += box(d, normalize(vec3(0.25, -0.75, 0.60)), vec2(0.60, 0.10), 0.08) * vec3(0.16, 0.14, 0.20);
-  return c;
-}
+${STUDIO}
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233)) + uT) * 43758.5453); }
 
 vec3 shade(vec3 p, vec3 rd, float t) {
@@ -154,10 +164,7 @@ void main() {
 /** force: aceita até desenho sem placa de vídeo (lento), quando a pessoa pede o filme */
 export function createScene(canvas, force) {
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "high-performance", failIfMajorPerformanceCaveat: !force });
-  if (!gl) return null;
-  const info = gl.getExtension("WEBGL_debug_renderer_info");
-  const gpu = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
-  if (!force && /swiftshader|llvmpipe|software|basic render/i.test(gpu)) return null;
+  if (!gl || !gpuOk(gl, force)) return null;
 
   const compile = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const prog = gl.createProgram(), fs = compile(gl.FRAGMENT_SHADER, FRAG);
