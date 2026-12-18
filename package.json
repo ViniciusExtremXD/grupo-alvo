@@ -3,16 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Site do Grupo Alvo — acelerador de faturamento. Landing page com motion design pesado (GSAP + Lenis) sobre o conceito de mira/alvo.",
+  "description": "Site do Grupo Alvo: filme 3D conduzido pela rolagem (WebGL2 puro).",
   "keywords": [
     "grupo-alvo",
     "alvo-marketing",
     "marketing-digital",
-    "trafego-pago",
-    "landing-page",
-    "motion-design",
-    "gsap",
-    "lenis",
+    "webgl2",
     "vite"
   ],
   "author": "Grupo Alvo",
@@ -22,10 +18,6 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview"
-  },
-  "dependencies": {
-    "gsap": "^3.15.1",
-    "lenis": "^1.3.29"
   },
   "devDependencies": {
     "puppeteer-core": "^25.3.0",

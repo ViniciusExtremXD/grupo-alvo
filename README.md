@@ -1,0 +1,17 @@
+# Grupo Alvo · site
+
+Página única em que a rolagem conduz um filme 3D: anéis de metal viram um alvo, recebem a flecha, levam aos resultados e terminam como o "O" de ALVO. WebGL2 puro, sem bibliotecas; o Vite só empacota.
+
+| Arquivo | O que é |
+|---|---|
+| `index.html` | Todo o conteúdo, legível também sem o filme |
+| `src/film.js` | O roteiro: tempos, câmera, anéis, textos (a lista de capítulos está no topo) |
+| `src/scene.js` | A cena 3D (shader) e a luz com as cores do logo |
+| `src/extras.js` | Print e vídeo ampliados, formulário que abre o WhatsApp |
+| `src/track.js`, `src/config.js` | Meta Pixel e número do WhatsApp |
+
+- **Conteúdo corrido** (depoimentos, dúvidas, formulário) fica na "folha" clara entre o filme e o final.
+- **Sem placa de vídeo ou com "reduzir movimento"**, abre a versão parada com o botão "Ver com movimento". `?movimento=1` força o filme.
+- **Medição** só roda em alvomkt.com. Eventos: PageView, Contact (WhatsApp), Lead (formulário), ViewContent (resultados) e Instagram.
+- **Publicação:** push na `main` publica em alvomkt.com pelo GitHub Actions.
+- **Prévia:** `VITE_SITE_URL=https://viniciusextremxd.github.io/grupo-alvo-previa/ npx vite build --outDir <pasta>`; fora do domínio do cliente a página sai com `noindex`.

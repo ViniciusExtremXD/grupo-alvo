@@ -1,38 +1,27 @@
-/**
- * Grupo Alvo — ponto de entrada.
- *
- * Cada módulo em `modules/` cuida de uma parte da página e expõe uma função
- * `init…()`. Aqui só orquestramos a ordem.
- */
-import "./styles/main.css";
-
-// avisa o guarda do <head> que o JS carregou (senão ele mostra tudo sem animação)
-window.__alvoReady = true;
-
-import { initScrollTop } from "./modules/smooth-scroll.js";
-import { initHero } from "./modules/hero.js";
-import { initNav } from "./modules/nav.js";
-import { initReveals } from "./modules/reveals.js";
-import { initResults } from "./modules/results.js";
-import { initVideos } from "./modules/videos.js";
-import { initFounders } from "./modules/founders.js";
-import { initLightbox } from "./modules/lightbox.js";
-import { initMethod } from "./modules/method.js";
-import { initForm } from "./modules/form.js";
-import { initFaq } from "./modules/faq.js";
-import { initContact } from "./modules/contact.js";
-import { initTrack } from "./modules/track.js";
+/** Entrada do site: liga o filme quando o aparelho aguenta; senão, fica a versão parada. */
+import { startFilm } from "./film.js";
+import { initTrack, watchResults } from "./track.js";
+import { initViewer, initForm } from "./extras.js";
 
 initTrack();
-initScrollTop();
-initLightbox();
-initHero();
-initResults();
-initVideos();
-initFounders();
-initNav();
-initReveals();
-initMethod();
-initContact();
+initViewer();
 initForm();
-initFaq();
+
+// Quem desliga animações ou não tem placa de vídeo vê a versão parada, com um botão para ligar o filme.
+const KEY = "alvo-movimento";
+const saved = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+const asked = saved() === "1" || /[?&]movimento=1/.test(location.search);
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (!((asked || !calm) && startFilm(asked))) {
+  watchResults();
+  const b = document.querySelector(".motion");
+  if (window.WebGL2RenderingContext) {
+    b.hidden = false;
+    b.addEventListener("click", () => {
+      try { localStorage.setItem(KEY, "1"); } catch { /* navegação privada */ }
+      b.hidden = true;
+      scrollTo(0, 0);
+      startFilm(true);
+    });
+  }
+}
