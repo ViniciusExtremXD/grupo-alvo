@@ -1,5 +1,5 @@
 /* Grupo Alvo · site-filme
-   Sem JavaScript, sem placa de vídeo ou com "reduzir movimento": seções empilhadas e legíveis.
+   Sem JavaScript, sem WebGL2 ou sem placa de vídeo: seções empilhadas e legíveis.
    Com a cena ligada (html.is-live): os capítulos ficam fixos e a rolagem conduz o filme. */
 
 :root {
@@ -49,7 +49,6 @@ h3 { font-weight: 500; font-size: clamp(21px, 1.9vw, 32px); letter-spacing: -.02
 .btn--solid { background: var(--dark); border-color: var(--dark); color: var(--light); }
 .link { background: none; border: 0; padding: 10px 0; font-weight: 500; font-size: 16px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; cursor: pointer; touch-action: manipulation; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: clamp(26px, 2.8vw, 44px); }
-.motion { margin-top: 18px; align-self: flex-start; }
 @media (hover: hover) {
   .btn--line:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   .btn--light:hover { background: transparent; color: var(--light); }

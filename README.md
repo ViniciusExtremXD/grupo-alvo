@@ -13,7 +13,7 @@ Página única em que a rolagem conduz um filme 3D: anéis de metal viram um alv
 
 - **Celular (até 860 px):** o texto vem primeiro, dentro do anel ou no alto, e o filme é mais curto. O ritmo fica em `PACE`, no `film.js`; `data-in-m`/`data-out-m` mudam os tempos só no celular.
 - **Conteúdo corrido** (depoimentos, dúvidas, formulário) fica na "folha" clara entre o filme e o final.
-- **Sem placa de vídeo ou com "reduzir movimento"**, abre a versão parada com o botão "Ver com movimento". `?movimento=1` força o filme.
+- **O filme sempre liga**, mesmo com "reduzir movimento" no aparelho (decisão do Vinícius, 21/12/2026). Só abre a versão parada quem não tem WebGL2 ou placa de vídeo; `?movimento=1` força o filme até sem placa.
 - **Medição** só roda em alvomkt.com. Eventos: PageView, Contact (WhatsApp), Lead (formulário), ViewContent (resultados) e Instagram.
 - **Publicação:** push na `main` publica em alvomkt.com pelo GitHub Actions.
 - **Prévia:** `VITE_SITE_URL=https://viniciusextremxd.github.io/grupo-alvo-previa/ npx vite build --outDir <pasta>`; fora do domínio do cliente a página sai com `noindex`.
